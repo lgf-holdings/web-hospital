@@ -220,6 +220,7 @@
     .triage-output { margin-top:18px;border-radius:10px;border:1px solid var(--line);padding:16px;display:none;background:#f7f4ed; }
     .triage-output.show { display:block; }
     .triage-output strong { font-family:"DM Serif Display";font-size:23px;display:block;margin-bottom:4px; }
+    .honeypot { position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden; }
     footer { padding:38px 0 48px;font-size:13px;color:var(--muted); }
     .footer-grid { display:flex;justify-content:space-between;gap:30px;border-top:1px solid var(--line);padding-top:28px; }
     .hide { display:none !important; }
@@ -439,8 +440,13 @@
             <label class="check"><input type="checkbox" id="locked"> <span>I am locked out of something essential</span></label>
           </div>
           <label class="field"><span>What do you see? (never enter passwords, codes or sensitive customer information)</span><textarea id="details" placeholder="A few useful details, such as an error message or when it started"></textarea></label>
-          <p style="font-size:13px;color:var(--muted)">Your name and notes stay in this browser. They are not included in the WhatsApp message. WhatsApp is an external service.</p>
-          <button class="btn red" type="submit" style="width:100%">Assess the situation</button>
+          <p style="font-size:13px;color:var(--muted)">The WhatsApp link shares only the selected issue and urgency. A support case uses the email and issue details below and follows the separate data notice.</p>
+          <label class="field"><span>Contact email for a support case</span><input id="contact-email" type="email" maxlength="254" autocomplete="email" placeholder="you@business.co.za"></label>
+          <label class="check" style="margin:14px 0"><input type="checkbox" id="support-consent"><span>I agree to send my email and issue details to Web Hospital. They will be stored for up to 30 days and processed by Cloudflare Workers AI for internal analysis. I will not include passwords, codes, payment details, or customer personal information.</span></label>
+          <div class="honeypot" aria-hidden="true"><label>Leave this field empty<input id="company-website" type="text" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn red" type="submit" name="action" value="triage" style="width:100%">Assess the situation</button>
+          <button class="btn" type="submit" name="action" value="support" style="width:100%;margin-top:10px">Send to the support team</button>
+          <p id="support-status" class="small" role="status" aria-live="polite"></p>
           <div class="triage-output" id="triage-output" aria-live="polite"></div>
         </form>
       </div>
@@ -454,6 +460,7 @@
     </div>
   </footer>
 
+  <script src="support-config.js"></script>
   <script>
     const questions = [
       ["Do you get a code on your phone when someone signs into your business email?","Turn on two-factor authentication for your business email."],
@@ -507,8 +514,12 @@
     }));
     showQuestion();
 
-    document.getElementById("triage-form").addEventListener("submit", event => {
+    document.getElementById("triage-form").addEventListener("submit", async event => {
       event.preventDefault();
+      if (event.submitter?.value === "support") {
+        await sendSupportCase();
+        return;
+      }
       const money=document.getElementById("money").checked, takeover=document.getElementById("takeover").checked;
       const down=document.getElementById("down").checked, locked=document.getElementById("locked").checked;
       const issue=document.getElementById("issue").value;
@@ -544,6 +555,72 @@
       output.replaceChildren(heading,description,consentLabel,send);
       output.classList.add("show");
     });
+
+    async function sendSupportCase() {
+      const apiUrl = window.WEB_HOSPITAL_SUPPORT_API_URL;
+      const email = document.getElementById("contact-email");
+      const details = document.getElementById("details").value.trim();
+      const status = document.getElementById("support-status");
+      const consent = document.getElementById("support-consent").checked;
+      status.textContent = "";
+      if (!email.checkValidity() || !email.value.trim()) {
+        email.reportValidity();
+        return;
+      }
+      if (details.length < 5 || details.length > 2000) {
+        status.textContent = "Please describe the issue in 5 to 2,000 characters.";
+        return;
+      }
+      if (!consent) {
+        status.textContent = "Please agree to the support data notice before sending.";
+        return;
+      }
+      if (!apiUrl) {
+        status.textContent = "Automated support is not connected yet. Your email and notes were not sent. Use the assessment above to contact us via WhatsApp.";
+        return;
+      }
+      let endpoint;
+      try {
+        endpoint = new URL("/api/support", apiUrl);
+        if (endpoint.protocol !== "https:") throw new Error("Support must use HTTPS.");
+      } catch {
+        status.textContent = "The support service is not configured correctly. Your details were not sent.";
+        return;
+      }
+      const payload = {
+        issue: document.getElementById("issue").value,
+        email: email.value.trim(),
+        details,
+        money: document.getElementById("money").checked,
+        takeover: document.getElementById("takeover").checked,
+        down: document.getElementById("down").checked,
+        locked: document.getElementById("locked").checked,
+        consent,
+        honeypot: document.getElementById("company-website").value
+      };
+      status.textContent = "Sending your case securely…";
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          mode: "cors",
+          credentials: "omit"
+        });
+        const result = await response.json();
+        if (!response.ok && response.status !== 202) {
+          status.textContent = result.error || "We could not submit your case. Please try again later.";
+          return;
+        }
+        status.textContent = `${result.message} Reference: ${result.ticket_id}.`;
+        const guidance=document.createElement("p");
+        guidance.textContent=result.guidance;
+        document.getElementById("triage-output").replaceChildren(guidance);
+        document.getElementById("triage-output").classList.add("show");
+      } catch {
+        status.textContent = "The support service could not be reached. Your case may not have been submitted; please try again or use the assessment above to contact us.";
+      }
+    }
   </script>
 </body>
 </html>

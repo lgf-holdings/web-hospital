@@ -1,0 +1,1 @@
+window.WEB_HOSPITAL_SUPPORT_API_URL = "";

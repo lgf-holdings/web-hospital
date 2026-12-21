@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Web Hospital — Staff case inbox</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#15243b;background:#f7f4ed}
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px}
+    main{max-width:1000px;margin:auto}
+    h1{font-family:Georgia,serif}
+    .note,.ticket{background:#fffdfa;border:1px solid #dcd7cb;border-radius:12px;padding:18px;margin:14px 0}
+    .ticket h2{font-size:19px;margin:0 0 6px}
+    .ticket pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+    .muted{color:#667083;font-size:13px}
+    .ticket-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+    select,button{font:inherit;padding:8px 10px;border:1px solid #15243b;border-radius:7px;background:white;color:#15243b}
+    button{cursor:pointer;background:#15243b;color:white}
+    #error{color:#9f2b22}
+    @media(max-width:600px){body{padding:14px}.ticket-head{display:block}.ticket-head select{margin-top:8px}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Web Hospital staff inbox</h1>
+    <div class="note">
+      <strong>Private case queue</strong>
+      <p class="muted">Cases are ordered by urgency and automatically deleted after 30 days. AI notes are internal suggestions only; verify them before advising a client or taking action. Never ask for passwords, PINs, or verification codes.</p>
+      <p class="muted">Open this page only from your configured Cloudflare Access-protected Worker address. The public GitHub Pages copy cannot access the private case queue.</p>
+      <button id="refresh" type="button">Refresh inbox</button>
+      <p id="error" role="status"></p>
+    </div>
+    <div id="tickets" aria-live="polite"></div>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

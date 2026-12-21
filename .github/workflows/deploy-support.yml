@@ -1,0 +1,62 @@
+name: Test and deploy Web Hospital support
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "pricing.json"
+      - "support-config.js"
+      - "support-worker.js"
+      - "support-worker.test.js"
+      - "admin.html"
+      - "admin.js"
+      - "migrations/**"
+      - "wrangler.toml"
+      - "SUPPORT_AGENTS.md"
+      - "README.md"
+      - "package.json"
+      - ".github/workflows/deploy-support.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run support tests
+        run: npm test
+
+  deploy:
+    needs: test
+    if: vars.WEB_HOSPITAL_CLOUDFLARE_DEPLOY == 'enabled'
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare-support
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Apply database migrations
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 migrations apply web-hospital-support --remote
+
+      - name: Deploy Worker and static assets
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
