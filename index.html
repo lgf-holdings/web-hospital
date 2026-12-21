@@ -182,6 +182,16 @@
     .service p { color:#bdc7d5;min-height:75px; }
     .service ul { list-style:none;margin:20px 0 0;padding:0;font-size:14px; }
     .service li { border-top:1px solid rgba(255,255,255,.12);padding:11px 0; }
+    .pricing { background:var(--cream); }
+    .price-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px; }
+    .price-card { background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column; }
+    .price-card.featured { border:2px solid var(--red-dark); }
+    .price-card h3 { font-size:24px; }
+    .price-card p { color:var(--muted);font-size:14px; }
+    .price { font-family:"DM Serif Display",serif;font-size:42px;line-height:1.1;margin:18px 0 4px; }
+    .price-note { color:var(--muted);font-size:12px; }
+    .price-card .btn { margin-top:auto; }
+    .pricing-note { color:var(--muted);font-size:13px;margin:20px 0 0; }
     .marketing { background:#fffdfa;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
     .marketing-intro { max-width:650px;color:var(--muted);margin:18px 0 36px; }
     .marketing-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:14px; }
@@ -223,6 +233,7 @@
       .check-grid { grid-template-columns:1fr; }.side-card { min-height:180px; }.question { font-size:31px;min-height:150px; }
       .answer-row { flex-wrap:wrap; }.answer { flex:1;min-width:84px; }
       .service-grid { grid-template-columns:1fr; }.service + .service { border-left:0;border-top:1px solid rgba(255,255,255,.15);padding-left:0; }.service p { min-height:0; }
+      .price-grid { grid-template-columns:1fr; }
       .marketing-grid { grid-template-columns:1fr; }
       .process-grid,.triage-grid { grid-template-columns:1fr;gap:35px; }.checks { grid-template-columns:1fr; }.footer-grid { display:block; }.footer-grid div:last-child { margin-top:12px; }
     }
@@ -234,6 +245,7 @@
     <a class="brand" href="#top"><span class="mark"></span>Web Hospital</a>
     <nav class="nav-links">
       <a href="#services">What we fix</a>
+      <a href="#pricing">Prices</a>
       <a href="#approach">Our approach</a>
       <a href="#process">How it works</a>
       <a class="btn" href="#checkup">Free check-up</a>
@@ -324,6 +336,39 @@
       </div>
     </section>
 
+    <section class="pricing" id="pricing">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>Clear prices. No surprise work.</h2>
+          <p>Start with a guide price. We confirm the exact scope and final quote with you before any paid work begins.</p>
+        </div>
+        <div class="price-grid">
+          <article class="price-card">
+            <h3>Business check-up</h3>
+            <p>A focused review of your business’s online basics with a plain-language priority summary.</p>
+            <div class="price">R 1,250</div>
+            <div class="price-note">once-off · guide price</div>
+            <a class="btn outline" href="#triage">Ask about a check-up</a>
+          </article>
+          <article class="price-card featured">
+            <h3>Website repair</h3>
+            <p>Diagnosis and an agreed repair for a broken or troublesome website.</p>
+            <div class="price">From R 950</div>
+            <div class="price-note">per agreed repair · guide price</div>
+            <a class="btn red" href="#triage">Describe the problem</a>
+          </article>
+          <article class="price-card">
+            <h3>Ongoing website care</h3>
+            <p>Regular maintenance, update checks and a monthly plain-language summary.</p>
+            <div class="price">R 1,490</div>
+            <div class="price-note">per month · guide price</div>
+            <a class="btn outline" href="#triage">Ask about monthly care</a>
+          </article>
+        </div>
+        <p class="pricing-note">Prices are in South African rand (ZAR). VAT, if applicable, will be shown on your written quote. The final scope and price are confirmed before work starts; the monthly plan does not include unlimited repairs.</p>
+      </div>
+    </section>
+
     <section class="marketing" id="approach">
       <div class="wrap">
         <div class="eyebrow">The service promise</div>
@@ -336,7 +381,7 @@
           </article>
           <article class="marketing-card">
             <div class="p-label"><span>02</span><h3>Price</h3></div>
-            <p>No surprise work: we confirm the scope and price with you before starting. The cost depends on the issue and work agreed.</p>
+            <p>Guide prices are published on this page. We confirm the scope and final price with you before starting; no surprise work.</p>
           </article>
           <article class="marketing-card">
             <div class="p-label"><span>03</span><h3>Place</h3></div>

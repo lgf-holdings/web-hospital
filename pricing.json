@@ -1,0 +1,50 @@
+{
+  "business": "Web Hospital",
+  "currency": "ZAR",
+  "price_type": "guide_prices",
+  "pricing_policy": {
+    "scope_approval_required": true,
+    "work_starts_only_after_quote_approval": true,
+    "vat": "If applicable, VAT is shown on the written quote. Do not assume VAT is included.",
+    "monthly_plan_excludes": [
+      "Unlimited repairs"
+    ]
+  },
+  "services": [
+    {
+      "id": "business-check-up",
+      "name": "Business check-up",
+      "price_zar": 1250,
+      "display_price": "R 1,250",
+      "billing": "once-off",
+      "description": "Focused review of online business basics with a plain-language priority summary."
+    },
+    {
+      "id": "website-repair",
+      "name": "Website repair",
+      "price_zar": 950,
+      "minimum_price": true,
+      "display_price": "From R 950",
+      "billing": "per agreed repair",
+      "description": "Diagnosis and an agreed repair for a broken or troublesome website."
+    },
+    {
+      "id": "ongoing-website-care",
+      "name": "Ongoing website care",
+      "price_zar": 1490,
+      "display_price": "R 1,490",
+      "billing": "monthly",
+      "description": "Regular maintenance, update checks and a monthly plain-language summary.",
+      "excludes": [
+        "Unlimited repairs"
+      ]
+    }
+  ],
+  "customer_message": "These are guide prices in South African rand. Confirm the exact scope, final price and applicable VAT on a written quote before work begins.",
+  "agent_instructions": [
+    "Use this file as the source of truth for advertised prices.",
+    "Do not invent discounts, guarantees, included hours, response times or services.",
+    "Describe website repair as starting from R 950 and subject to an agreed scope.",
+    "Always state that prices are guide prices and VAT treatment is confirmed on the written quote."
+  ]
+}
