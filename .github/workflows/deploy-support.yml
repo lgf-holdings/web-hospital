@@ -53,14 +53,14 @@ jobs:
 
       - name: Provision or reuse D1 database
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.Workersai }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.Cloudflareaccountid }}
         run: node scripts/provision-d1.mjs
 
       - name: Derive a private rate-limit key
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.Workersai }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.Cloudflareaccountid }}
         run: node scripts/derive-rate-secret.mjs
 
       - name: Configure Worker environment
@@ -75,14 +75,14 @@ jobs:
       - name: Apply database migrations
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.Workersai }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.Cloudflareaccountid }}
           command: d1 migrations apply web-hospital-support --remote
 
       - name: Deploy Worker and static assets
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.Workersai }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.Cloudflareaccountid }}
           command: deploy
           secrets: RATE_LIMIT_SECRET
