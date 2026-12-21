@@ -15,14 +15,15 @@ migrations_dir = "migrations"
 [assets]
 directory = "."
 binding = "ASSETS"
-run_worker_first = ["/admin", "/api/*"]
+run_worker_first = ["/admin", "/api/*", "/support-config.js"]
 
 [vars]
 ALLOWED_ORIGINS = "https://lgf-holdings.github.io"
-ACCESS_TEAM_DOMAIN = "REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com"
-ACCESS_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD"
-ADMIN_EMAILS = "REPLACE_WITH_ADMIN_EMAIL"
-AI_MODEL = "REPLACE_WITH_A_MODEL_AVAILABLE_IN_YOUR_CLOUDFLARE_ACCOUNT"
+ACCESS_TEAM_DOMAIN = "unconfigured.invalid"
+ACCESS_AUD = "unconfigured"
+ADMIN_EMAILS = "unconfigured@example.invalid"
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+SUPPORT_INTAKE_ENABLED = "false"
 
 [triggers]
 crons = ["15 * * * *"]

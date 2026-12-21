@@ -54,40 +54,42 @@ processing and obtain consent before submission.
 
 ## Deployment requirements
 
-The backend is not live until all of these are complete:
+The deployment workflow creates or reuses the named D1 database, applies its
+migrations, derives a private rate-limit key from the Cloudflare deployment
+token, and deploys the Worker and site together. Intake remains disabled unless
+Cloudflare Access is configured and the explicit enable switch is set.
 
-1. In a Cloudflare account, create a D1 database named `web-hospital-support`.
-   Put its database ID into `wrangler.toml`, and select an available Workers AI
-   model for `AI_MODEL`.
-2. Configure Cloudflare Access for the Worker hostname, protecting `/admin` and
-   `/api/admin/*`. Use an operator email allow-list. Copy the Access team domain
-   and application's audience into `wrangler.toml`. Verify that the Access
-   application works for the selected hostname; if `workers.dev` cannot be
-   protected on the account, use a custom Worker hostname on a Cloudflare zone.
-3. Configure `ADMIN_EMAILS` to the operator's allowed email. Set the Worker
-   secret `RATE_LIMIT_SECRET` to a unique random value of at least 32 characters.
-   Never commit secrets or put them in the website.
-4. Apply the migration and deploy once from an authenticated Cloudflare CLI:
-
-   ```sh
-   npx wrangler d1 migrations apply web-hospital-support --remote
-   npx wrangler deploy
-   ```
-
-5. Set `window.WEB_HOSPITAL_SUPPORT_API_URL` in `support-config.js` to the
-   deployed HTTPS Worker origin (for example `https://<worker>.<account>.workers.dev`).
-   Confirm `ALLOWED_ORIGINS` contains only the exact public website origin.
-6. To enable automatic deployments, add repository Actions secrets
-   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository
-   Actions variable `WEB_HOSPITAL_CLOUDFLARE_DEPLOY` to `enabled`. The token
-   needs only the account permissions required for Workers deployment and D1
-   migrations.
-7. Test a routine case, a priority case, staff sign-in, status updates, and
-   scheduled expiry before advertising automated support.
+1. Add GitHub Actions secrets `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`. The token needs the account permissions required to
+   manage Workers, D1, and Workers AI. In repository Actions variables, set
+   `WEB_HOSPITAL_CLOUDFLARE_DEPLOY` to `enabled`. Approve the workflow if GitHub
+   marks its first run `action_required`.
+2. Run the workflow once with support intake disabled. The deployment publishes
+   the site at its `workers.dev` URL; GitHub Pages remains a non-submitting
+   preview. The Worker serves `support-config.js` dynamically, so no API URL or
+   client details need to be added to the static page.
+3. In Cloudflare, create an Access application for the deployed Worker hostname
+   and protect `/admin` and `/api/admin/*`. Allow only the staff identities
+   responsible for the inbox. Verify Access works for that hostname; if
+   `workers.dev` cannot be protected on the account, use a custom Worker
+   hostname on a Cloudflare zone.
+4. Add GitHub Actions secrets `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and
+   `ADMIN_EMAILS`. Use the Access team's hostname (without `https://`), the
+   application's exact audience value, and a comma-separated allow-list of
+   staff email addresses. The workflow passes these as Worker configuration;
+   they are not credentials, but must be kept out of the public website.
+5. After verifying the Access application and staff allow-list, set the
+   repository Actions variable `WEB_HOSPITAL_SUPPORT_INTAKE_ENABLED` to `true`
+   and run the workflow again. Optionally set `WEB_HOSPITAL_AI_MODEL` to a model
+   available in the account; otherwise the configured default is used. If
+   Access settings are incomplete or invalid, enabling intake fails closed.
+6. Test the public site, a routine case, a priority case, staff sign-in, status
+   updates, and scheduled expiry before advertising automated support.
 
 The public form does not transmit email or issue details until its API URL is
-configured and the client consents. If the Worker cannot analyze a request, it
-stores the case for staff review and does not invent an AI answer. Staff need to
-open `/admin` and review the queue; this scaffold does not send email or WhatsApp
-alerts. Never accept client cases until the Access, data-retention, and queue
-checks have been completed.
+served from the Worker, intake is enabled, and the client consents. The Worker
+returns a clear error without storing the case while intake is disabled. If it
+cannot analyze a submitted request, it stores the case for staff review and
+does not invent an AI answer. Staff need to open `/admin` and review the queue;
+this scaffold does not send email or WhatsApp alerts. Never accept client cases
+until the Access, data-retention, and queue checks have been completed.

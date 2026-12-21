@@ -83,6 +83,10 @@ function allowedOrigins(env) {
     .filter(Boolean);
 }
 
+function originAllowed(request, env, origin) {
+  return allowedOrigins(env).includes(origin) || origin === new URL(request.url).origin;
+}
+
 function jsonResponse(request, env, data, status = 200, extraHeaders = {}) {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -91,7 +95,7 @@ function jsonResponse(request, env, data, status = 200, extraHeaders = {}) {
     ...extraHeaders
   };
   const origin = request.headers.get("Origin");
-  if (origin && allowedOrigins(env).includes(origin)) {
+  if (origin && originAllowed(request, env, origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
     headers["Vary"] = "Origin";
   }
@@ -221,7 +225,7 @@ async function analyzeSpecialists(env, input, pricing) {
 
 async function createTicket(request, env) {
   const origin = request.headers.get("Origin");
-  if (origin && !allowedOrigins(env).includes(origin)) {
+  if (origin && !originAllowed(request, env, origin)) {
     return jsonResponse(request, env, { error: "Origin is not allowed." }, 403);
   }
   const contentLength = Number(request.headers.get("Content-Length") || 0);
@@ -230,6 +234,9 @@ async function createTicket(request, env) {
   }
   if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
     return jsonResponse(request, env, { error: "Content-Type must be application/json." }, 415);
+  }
+  if (env.SUPPORT_INTAKE_ENABLED !== "true") {
+    return jsonResponse(request, env, { error: "Automated support is not configured yet. Your details were not sent." }, 503);
   }
   let body;
   try {
@@ -372,7 +379,7 @@ async function validateAccess(request, env) {
 
 async function adminResponse(request, env, data, status = 200) {
   const origin = request.headers.get("Origin");
-  return jsonResponse(request, env, data, status, origin && allowedOrigins(env).includes(origin)
+  return jsonResponse(request, env, data, status, origin && originAllowed(request, env, origin)
     ? corsHeaders(origin)
     : {});
 }
@@ -434,10 +441,19 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
     if (request.method === "OPTIONS") {
-      if (!origin || !allowedOrigins(env).includes(origin)) {
+      if (!origin || !originAllowed(request, env, origin)) {
         return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
       }
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (url.pathname === "/support-config.js" && request.method === "GET") {
+      return new Response(`window.WEB_HOSPITAL_SUPPORT_API_URL = ${JSON.stringify(url.origin)};`, {
+        headers: {
+          "Content-Type": "application/javascript; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
     }
     if (url.pathname === "/api/health" && request.method === "GET") {
       return jsonResponse(request, env, { status: "ok" });

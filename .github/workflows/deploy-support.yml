@@ -15,6 +15,7 @@ on:
       - "wrangler.toml"
       - "SUPPORT_AGENTS.md"
       - "README.md"
+      - "scripts/**"
       - "package.json"
       - ".github/workflows/deploy-support.yml"
   workflow_dispatch:
@@ -40,12 +41,36 @@ jobs:
   deploy:
     needs: test
     if: vars.WEB_HOSPITAL_CLOUDFLARE_DEPLOY == 'enabled'
+    concurrency:
+      group: cloudflare-support
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: cloudflare-support
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Provision or reuse D1 database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/provision-d1.mjs
+
+      - name: Derive a private rate-limit key
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/derive-rate-secret.mjs
+
+      - name: Configure Worker environment
+        env:
+          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          WEB_HOSPITAL_AI_MODEL: ${{ vars.WEB_HOSPITAL_AI_MODEL }}
+          WEB_HOSPITAL_SUPPORT_INTAKE_ENABLED: ${{ vars.WEB_HOSPITAL_SUPPORT_INTAKE_ENABLED }}
+        run: node scripts/configure-worker.mjs
 
       - name: Apply database migrations
         uses: cloudflare/wrangler-action@v3
@@ -60,3 +85,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+          secrets: RATE_LIMIT_SECRET
