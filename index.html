@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Hospital — Business care for the online world</title>
+  <meta name="description" content="Web Hospital repairs websites, protects business accounts and keeps small South African businesses online.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%2216%22 fill=%22%2315243b%22/><path d=%22M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z%22 fill=%22%23dc4d3f%22/></svg>">
+  <style>
+    :root {
+      --navy:#15243b;
+      --cream:#f7f4ed;
+      --paper:#fffdfa;
+      --red:#dc4d3f;
+      --red-dark:#b93429;
+      --mint:#bfe0d1;
+      --line:#dcd7cb;
+      --muted:#667083;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0;
+      color:var(--navy);
+      background:
+        radial-gradient(circle at 85% 8%, rgba(191,224,209,.42), transparent 18rem),
+        var(--cream);
+      font-family:"DM Sans",sans-serif;
+      font-size:16px;
+      line-height:1.55;
+    }
+    button,input,textarea,select { font:inherit; }
+    a { color:inherit; }
+    .wrap { width:min(1120px, calc(100% - 40px)); margin:auto; }
+    .nav {
+      height:86px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:11px;
+      text-decoration:none;
+      font-family:"DM Serif Display",serif;
+      font-size:24px;
+    }
+    .mark {
+      width:31px;height:31px;
+      border:2px solid var(--navy);
+      border-radius:50%;
+      position:relative;
+      flex:none;
+    }
+    .mark:before,.mark:after {
+      content:"";position:absolute;background:var(--red);border-radius:2px;
+    }
+    .mark:before { width:5px;height:21px;left:11px;top:3px; }
+    .mark:after { height:5px;width:21px;left:3px;top:11px; }
+    .nav-links { display:flex;align-items:center;gap:30px; }
+    .nav-links a { text-decoration:none;font-size:14px;font-weight:700; }
+    .btn {
+      border:0;
+      border-radius:8px;
+      background:var(--navy);
+      color:white;
+      min-height:50px;
+      padding:13px 20px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      text-decoration:none;
+      font-weight:700;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+    .btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(21,36,59,.12); }
+    .btn.red { background:var(--red-dark); }
+    .btn.red:hover { background:#9f2b22; }
+    .btn.outline { background:transparent;color:var(--navy);border:1.5px solid var(--navy); }
+    .hero {
+      min-height:585px;
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      align-items:center;
+      gap:50px;
+      padding:58px 0 76px;
+    }
+    .eyebrow {
+      display:flex;align-items:center;gap:10px;
+      text-transform:uppercase;
+      letter-spacing:.13em;
+      font-size:12px;
+      font-weight:800;
+      margin-bottom:18px;
+    }
+    .eyebrow:before { content:"";width:32px;height:2px;background:var(--red); }
+    h1,h2,h3 { font-family:"DM Serif Display",serif;font-weight:400;margin:0;line-height:1.03; }
+    h1 { font-size:clamp(52px,7vw,82px);letter-spacing:-.035em;max-width:760px; }
+    h2 { font-size:clamp(38px,5vw,58px);letter-spacing:-.025em; }
+    h3 { font-size:26px; }
+    .hero p { font-size:19px;color:var(--muted);max-width:590px;margin:24px 0 30px; }
+    .hero-actions { display:flex;align-items:center;gap:14px; }
+    .availability { display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-top:18px;color:var(--muted); }
+    .availability i { width:8px;height:8px;border-radius:50%;background:#2b946f;box-shadow:0 0 0 4px rgba(43,148,111,.12); }
+    .promise-strip {
+      border-top:1px solid var(--line);
+      border-bottom:1px solid var(--line);
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+    }
+    .promise {
+      padding:22px 28px 22px 0;
+      display:grid;
+      grid-template-columns:38px 1fr;
+      gap:12px;
+      align-items:center;
+    }
+    .promise + .promise { border-left:1px solid var(--line);padding-left:28px; }
+    .promise i { width:38px;height:38px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-style:normal;font-weight:800; }
+    .promise strong { display:block;font-family:"DM Serif Display",serif;font-size:18px;line-height:1.1; }
+    .promise span { color:var(--muted);font-size:13px; }
+    .monitor {
+      height:405px;
+      background:var(--navy);
+      border-radius:22px;
+      overflow:hidden;
+      position:relative;
+      box-shadow:0 26px 60px rgba(21,36,59,.16);
+      transform:rotate(1deg);
+    }
+    .monitor-top { height:67px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:white; }
+    .monitor-status { font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#b8c1d0; }
+    .pulse-dot { width:9px;height:9px;border-radius:50%;background:#75ddb2;display:inline-block;margin-right:7px;box-shadow:0 0 12px #75ddb2; }
+    .monitor-grid {
+      height:338px;
+      background-image:linear-gradient(rgba(128,181,165,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(128,181,165,.12) 1px,transparent 1px);
+      background-size:28px 28px;
+      position:relative;
+      display:flex;
+      align-items:center;
+    }
+    .monitor-grid svg { width:100%;height:190px; }
+    .monitor-grid path { fill:none;stroke:#ff7163;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1100;animation:trace 5s linear infinite; }
+    @keyframes trace { from{stroke-dashoffset:1100}to{stroke-dashoffset:-1100} }
+    .monitor-score { position:absolute;right:25px;bottom:20px;color:white;text-align:right; }
+    .monitor-score strong { display:block;font-family:"DM Serif Display";font-size:48px;line-height:.9; }
+    .monitor-score span { font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#b8c1d0; }
+    section { padding:92px 0; }
+    .check-section { border-top:1px solid var(--line); }
+    .section-heading { display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:38px; }
+    .section-heading p { max-width:430px;color:var(--muted);margin:0 0 5px; }
+    .check-grid { display:grid;grid-template-columns:1fr 340px;gap:24px; }
+    .check-card {
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:18px;
+      min-height:390px;
+      padding:34px;
+      box-shadow:0 18px 45px rgba(21,36,59,.06);
+    }
+    .check-meta { display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--muted); }
+    .progress { height:5px;background:#e9e5dc;border-radius:5px;overflow:hidden;margin:14px 0 42px; }
+    .progress i { display:block;height:100%;width:0;background:var(--red);transition:.35s ease; }
+    .question { max-width:680px;min-height:112px;font-family:"DM Serif Display";font-size:38px;line-height:1.12; }
+    .answer-row { display:flex;gap:10px;margin-top:30px; }
+    .answer { min-width:92px;border:1.5px solid var(--line);background:white;border-radius:8px;min-height:48px;font-weight:700;cursor:pointer;color:var(--navy); }
+    .answer.primary { background:var(--navy);border-color:var(--navy);color:white; }
+    .answer:hover { border-color:var(--navy); }
+    .side-card { background:var(--mint);border-radius:18px;padding:28px;display:flex;flex-direction:column;justify-content:space-between; }
+    .side-card .number { font-family:"DM Serif Display";font-size:74px;line-height:1; }
+    .side-card p { margin:8px 0 0;color:#3e5c51; }
+    .side-card small { font-weight:800;text-transform:uppercase;letter-spacing:.1em; }
+    .services { background:var(--navy);color:white; }
+    .services .section-heading p { color:#bdc7d5; }
+    .service-grid { display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.15); }
+    .service { padding:32px 32px 12px 0; }
+    .service + .service { border-left:1px solid rgba(255,255,255,.15);padding-left:32px; }
+    .service-icon { width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:50%;display:grid;place-items:center;margin-bottom:34px;color:#ff7163;font-weight:800;font-size:18px; }
+    .service p { color:#bdc7d5;min-height:75px; }
+    .service ul { list-style:none;margin:20px 0 0;padding:0;font-size:14px; }
+    .service li { border-top:1px solid rgba(255,255,255,.12);padding:11px 0; }
+    .process-grid { display:grid;grid-template-columns:.75fr 1.25fr;gap:70px;align-items:start; }
+    .process-list { border-top:1px solid var(--line); }
+    .process-step { display:grid;grid-template-columns:55px 1fr;gap:20px;border-bottom:1px solid var(--line);padding:24px 0; }
+    .process-step span { font-family:"DM Serif Display";font-size:31px;color:var(--red); }
+    .process-step h3 { font-size:24px;margin-bottom:5px; }
+    .process-step p { margin:0;color:var(--muted); }
+    .triage { background:#efeae0;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .triage-grid { display:grid;grid-template-columns:.8fr 1.2fr;gap:70px; }
+    .triage-form { background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px; }
+    .field { display:block;margin-bottom:16px; }
+    .field > span { display:block;font-size:13px;font-weight:800;margin-bottom:7px; }
+    input,select,textarea { width:100%;border:1.5px solid var(--line);border-radius:8px;background:white;padding:12px 13px;color:var(--navy);outline:none; }
+    input:focus,select:focus,textarea:focus { border-color:var(--navy);box-shadow:0 0 0 3px rgba(21,36,59,.08); }
+    textarea { resize:vertical;min-height:82px; }
+    .checks { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 20px; }
+    .check { display:flex;align-items:flex-start;gap:8px;font-size:13px; }
+    .check input { width:17px;height:17px;margin:3px 0 0;accent-color:var(--red); }
+    .triage-output { margin-top:18px;border-radius:10px;border:1px solid var(--line);padding:16px;display:none;background:#f7f4ed; }
+    .triage-output.show { display:block; }
+    .triage-output strong { font-family:"DM Serif Display";font-size:23px;display:block;margin-bottom:4px; }
+    footer { padding:38px 0 48px;font-size:13px;color:var(--muted); }
+    .footer-grid { display:flex;justify-content:space-between;gap:30px;border-top:1px solid var(--line);padding-top:28px; }
+    .hide { display:none !important; }
+    @media(max-width:800px) {
+      .wrap { width:min(100% - 28px,1120px); }
+      .nav { height:72px; }.nav-links a:not(.btn) { display:none; }.nav-links { gap:0; }.nav-links .btn { min-height:42px;padding:8px 12px;font-size:13px; }
+      .hero { grid-template-columns:1fr;padding:38px 0 54px;gap:38px; }.hero p { font-size:17px; }.monitor { height:330px;transform:none; }.monitor-grid { height:263px; }
+      .promise-strip { grid-template-columns:1fr; }.promise + .promise { border-left:0;border-top:1px solid var(--line);padding-left:0; }.promise { padding:16px 0; }
+      h1 { font-size:54px; }h2 { font-size:42px; }
+      section { padding:68px 0; }.section-heading { display:block; }.section-heading p { margin-top:14px; }
+      .check-grid { grid-template-columns:1fr; }.side-card { min-height:180px; }.question { font-size:31px;min-height:150px; }
+      .answer-row { flex-wrap:wrap; }.answer { flex:1;min-width:84px; }
+      .service-grid { grid-template-columns:1fr; }.service + .service { border-left:0;border-top:1px solid rgba(255,255,255,.15);padding-left:0; }.service p { min-height:0; }
+      .process-grid,.triage-grid { grid-template-columns:1fr;gap:35px; }.checks { grid-template-columns:1fr; }.footer-grid { display:block; }.footer-grid div:last-child { margin-top:12px; }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto }.monitor-grid path { animation:none }.btn { transition:none } }
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="brand" href="#top"><span class="mark"></span>Web Hospital</a>
+    <nav class="nav-links">
+      <a href="#services">What we fix</a>
+      <a href="#process">How it works</a>
+      <a class="btn" href="#checkup">Free check-up</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow">Online care for small business</div>
+        <h1>Keep your business healthy.</h1>
+        <p>Less downtime. Fewer security scares. A clear next step for your website and business accounts—without technical jargon or surprise work.</p>
+        <div class="hero-actions">
+          <a class="btn red" href="#checkup">Start a 2-minute check-up <span>→</span></a>
+        </div>
+        <div class="availability"><i></i> Practical advice. No jargon. No passwords requested.</div>
+      </div>
+      <div class="monitor" aria-hidden="true">
+        <div class="monitor-top"><strong>Illustrative pulse</strong><span class="monitor-status">Example only</span></div>
+        <div class="monitor-grid">
+          <svg viewBox="0 0 600 190" preserveAspectRatio="none"><path d="M0 100 H75 l14-9 12 9 H145 l12 9 16-69 17 119 18-68 H260 l14-12 12 12 H320 l12 9 16-69 17 119 18-68 H430 l14-12 12 12 H600"/></svg>
+          <div class="monitor-score"><strong>Demo</strong><span>Illustrative display</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap promise-strip">
+      <div class="promise"><i>✓</i><div><strong>Know what to fix</strong><span>Priorities, in plain language</span></div></div>
+      <div class="promise"><i>R</i><div><strong>Know the recovery cost</strong><span>Scope and price agreed first</span></div></div>
+      <div class="promise"><i>→</i><div><strong>Get back to business</strong><span>Practical support, not jargon</span></div></div>
+    </div>
+
+    <section class="check-section" id="checkup">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>A quick health check</h2>
+          <p>Answer from what you know today. Unsure is counted as not in place, so the result stays honest.</p>
+        </div>
+        <div class="check-grid">
+          <div class="check-card">
+            <div class="check-meta"><span id="count">Question 1 of 10</span><span id="percent">0%</span></div>
+            <div class="progress"><i id="prog"></i></div>
+            <div class="question" id="question" aria-live="polite"></div>
+            <div class="answer-row" id="answers">
+              <button class="answer primary" data-answer="yes">Yes</button>
+              <button class="answer" data-answer="no">No</button>
+              <button class="answer" data-answer="unsure">Not sure</button>
+            </div>
+            <div id="result" class="hide"></div>
+          </div>
+          <aside class="side-card">
+            <small>How it works</small>
+            <div>
+              <div class="number">10</div>
+              <p>Plain questions about email, devices, backups and website care.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="services">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>Care for the online side</h2>
+          <p>Start with the urgent problem or prevent the next one. Every engagement begins with a clear scope and a fixed quote.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service">
+            <div class="service-icon">01</div>
+            <h3>Business check-up</h3>
+            <p>We review the basics across email, social accounts, shared files and devices.</p>
+            <ul><li>Plain-language findings</li><li>Priority action plan</li><li>Guidance on POPIA readiness</li></ul>
+          </article>
+          <article class="service">
+            <div class="service-icon">02</div>
+            <h3>Emergency room</h3>
+            <p>Fast help when a website, account or customer record stops working.</p>
+            <ul><li>Broken pages and forms</li><li>Hacked or locked accounts</li><li>Slow or unsafe websites</li></ul>
+          </article>
+          <article class="service">
+            <div class="service-icon">03</div>
+            <h3>Ongoing care</h3>
+            <p>Regular maintenance that keeps problems small and teams informed.</p>
+            <ul><li>Website and plugin updates</li><li>Backup checks</li><li>Monthly health review</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="wrap process-grid">
+        <div>
+          <div class="eyebrow">The treatment plan</div>
+          <h2>Simple, careful, in plain language.</h2>
+        </div>
+        <div class="process-list">
+          <div class="process-step"><span>1</span><div><h3>Check</h3><p>We ask what is happening and confirm what you own or are allowed to access.</p></div></div>
+          <div class="process-step"><span>2</span><div><h3>Diagnose</h3><p>You receive a short, ranked summary of what needs attention first.</p></div></div>
+          <div class="process-step"><span>3</span><div><h3>Treat</h3><p>We fix it with you, or show you exactly what to do next.</p></div></div>
+          <div class="process-step"><span>4</span><div><h3>Follow up</h3><p>We check again and give you the evidence of what was changed.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="triage" id="triage">
+      <div class="wrap triage-grid">
+        <div>
+          <div class="eyebrow">Emergency room</div>
+          <h2>What has stopped working?</h2>
+          <p style="color:var(--muted);max-width:390px;margin-top:18px">Tell us what you can see. We will help you understand urgency and the likely next step.</p>
+        </div>
+        <form class="triage-form" id="triage-form">
+          <label class="field"><span>What is happening?</span><select id="issue"><option>My website has a problem</option><option>An account was hacked or locked</option><option>I lost files or customer data</option><option>Something else</option></select></label>
+          <div class="field"><span>Is either of these true?</span></div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="money"> <span>Money may have been taken</span></label>
+            <label class="check"><input type="checkbox" id="takeover"> <span>Someone else is using an account</span></label>
+            <label class="check"><input type="checkbox" id="down"> <span>The website is completely down</span></label>
+            <label class="check"><input type="checkbox" id="locked"> <span>I am locked out of something essential</span></label>
+          </div>
+          <label class="field"><span>What do you see? (never enter passwords, codes or sensitive customer information)</span><textarea id="details" placeholder="A few useful details, such as an error message or when it started"></textarea></label>
+          <p style="font-size:13px;color:var(--muted)">Your name and notes stay in this browser. They are not included in the WhatsApp message. WhatsApp is an external service.</p>
+          <button class="btn red" type="submit" style="width:100%">Assess the situation</button>
+          <div class="triage-output" id="triage-output" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>© 2026 Web Hospital · South Africa</div>
+      <div>This is a basic health check, not a penetration test or a guarantee of security.</div>
+    </div>
+  </footer>
+
+  <script>
+    const questions = [
+      ["Do you get a code on your phone when someone signs into your business email?","Turn on two-factor authentication for your business email."],
+      ["Is two-factor authentication turned on for your Facebook and Instagram accounts?","Secure your social accounts with two-factor authentication."],
+      ["Do you use a different password for every important business account?","Use a password manager or unique passwords for your critical accounts."],
+      ["Is your customer and order information backed up somewhere separate?","Add a separate weekly backup for customer and order records."],
+      ["Are shared files restricted to named people rather than anyone with a link?","Review shared links and remove public or unknown access."],
+      ["Does access get removed promptly when someone leaves your team?","Keep an access list and remove former staff immediately."],
+      ["Does your website use HTTPS and show a valid padlock?","Ask your hosting provider to enable a valid SSL certificate."],
+      ["Were your website platform and plugins updated in the last month?","Update the platform and plugins after making a backup."],
+      ["Do your phones and laptops lock with a PIN, passcode or fingerprint?","Add screen locks to every device used for business."],
+      ["Are device updates and antivirus protection kept up to date?","Install pending updates and check antivirus protection."]
+    ];
+    let index = 0, score = 0, missed = [];
+    const questionEl = document.getElementById("question");
+    const countEl = document.getElementById("count");
+    const percentEl = document.getElementById("percent");
+    const progEl = document.getElementById("prog");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+
+    function showQuestion() {
+      countEl.textContent = `Question ${index + 1} of ${questions.length}`;
+      percentEl.textContent = `${Math.round(index / questions.length * 100)}%`;
+      progEl.style.width = `${index / questions.length * 100}%`;
+      questionEl.textContent = questions[index][0];
+    }
+
+    function finish() {
+      progEl.style.width = "100%"; percentEl.textContent = "100%"; countEl.textContent = "Your results";
+      questionEl.classList.add("hide"); answersEl.classList.add("hide");
+      const status = score >= 8 ? "Looking healthy" : score >= 5 ? "Needs routine care" : "Needs attention";
+      let html = `<p style="margin:0;color:var(--muted);font-weight:700;text-transform:uppercase;font-size:12px">Pulse score</p><div style="font-family:'DM Serif Display';font-size:82px;line-height:.95">${score}/10</div><h3 style="margin:14px 0 18px">${status}</h3>`;
+      if (missed.length) {
+        html += `<p style="color:var(--muted);font-size:14px">Your priority starting points:</p>`;
+        missed.slice(0,4).forEach(item => html += `<p style="border-top:1px solid var(--line);padding:9px 0;margin:0;font-size:14px">${item}</p>`);
+      }
+      html += `<div style="display:flex;gap:10px;margin-top:18px"><a class="btn red" target="_blank" rel="noopener" href="https://wa.me/27616892685?text=${encodeURIComponent(`Hi Web Hospital, I scored ${score}/10 in the business check-up and would like help.`)}">Talk to us</a><button class="btn outline" id="again">Start again</button></div>`;
+      resultEl.innerHTML = html; resultEl.classList.remove("hide");
+      document.getElementById("again").onclick = () => {
+        index=0;score=0;missed=[]; resultEl.classList.add("hide"); resultEl.innerHTML="";
+        questionEl.classList.remove("hide"); answersEl.classList.remove("hide"); showQuestion();
+      };
+    }
+
+    answersEl.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+      if (button.dataset.answer === "yes") score++;
+      else missed.push(questions[index][1]);
+      index++;
+      index < questions.length ? showQuestion() : finish();
+    }));
+    showQuestion();
+
+    document.getElementById("triage-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const money=document.getElementById("money").checked, takeover=document.getElementById("takeover").checked;
+      const down=document.getElementById("down").checked, locked=document.getElementById("locked").checked;
+      const issue=document.getElementById("issue").value;
+      let level, advice;
+      if (money) { level="Priority: money or fraud"; advice="Contact your bank or payment provider immediately using a trusted number. Use a separate, trusted device to secure your email and affected accounts."; }
+      else if (takeover || issue === "An account was hacked or locked") { level="Urgent: account access"; advice="Use a trusted device to secure your email and affected account. Preserve screenshots and contact the account provider through its official support channel."; }
+      else if (issue === "I lost files or customer data") { level="Urgent: possible data loss"; advice="Avoid making further changes to the affected storage or device. Contact your backup or IT provider promptly. If customer information may have been exposed, follow your organisation’s incident-response and privacy procedures."; }
+      else if (down || locked) { level="Urgent: business interrupted"; advice="Capture a screenshot and the exact error, then send it to us. We will confirm the likely fault and next step before any work begins."; }
+      else { level="Routine review"; advice="This is not immediately classified as an emergency. Send the details and we will suggest a time and a fixed scope."; }
+      const output=document.getElementById("triage-output");
+      const message=`Hi Web Hospital, I used the triage tool. Category: ${issue}. Urgency: ${level}.`;
+      const heading=document.createElement("strong");
+      heading.textContent=level;
+      const description=document.createElement("p");
+      description.style.cssText="margin:0 0 14px;font-size:14px";
+      description.textContent=advice;
+      const consentLabel=document.createElement("label");
+      consentLabel.className="check";
+      const consent=document.createElement("input");
+      consent.type="checkbox";
+      const consentText=document.createElement("span");
+      consentText.textContent="I understand this opens WhatsApp and shares only the selected issue and urgency.";
+      consentLabel.append(consent,consentText);
+      const send=document.createElement("a");
+      send.className="btn";
+      send.style.minHeight="44px";
+      send.target="_blank";
+      send.rel="noopener noreferrer";
+      send.textContent="Continue to WhatsApp";
+      send.href=`https://wa.me/27616892685?text=${encodeURIComponent(message)}`;
+      send.hidden=true;
+      consent.addEventListener("change", () => { send.hidden=!consent.checked; });
+      output.replaceChildren(heading,description,consentLabel,send);
+      output.classList.add("show");
+    });
+  </script>
+</body>
+</html>
