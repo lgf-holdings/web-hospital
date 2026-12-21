@@ -182,6 +182,14 @@
     .service p { color:#bdc7d5;min-height:75px; }
     .service ul { list-style:none;margin:20px 0 0;padding:0;font-size:14px; }
     .service li { border-top:1px solid rgba(255,255,255,.12);padding:11px 0; }
+    .marketing { background:#fffdfa;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .marketing-intro { max-width:650px;color:var(--muted);margin:18px 0 36px; }
+    .marketing-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:14px; }
+    .marketing-card { padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--cream); }
+    .marketing-card .p-label { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
+    .marketing-card .p-label span { color:var(--red-dark);font-size:12px;font-weight:800;letter-spacing:.1em; }
+    .marketing-card h3 { font-size:23px; }
+    .marketing-card p { color:var(--muted);font-size:14px;margin:0; }
     .process-grid { display:grid;grid-template-columns:.75fr 1.25fr;gap:70px;align-items:start; }
     .process-list { border-top:1px solid var(--line); }
     .process-step { display:grid;grid-template-columns:55px 1fr;gap:20px;border-bottom:1px solid var(--line);padding:24px 0; }
@@ -215,6 +223,7 @@
       .check-grid { grid-template-columns:1fr; }.side-card { min-height:180px; }.question { font-size:31px;min-height:150px; }
       .answer-row { flex-wrap:wrap; }.answer { flex:1;min-width:84px; }
       .service-grid { grid-template-columns:1fr; }.service + .service { border-left:0;border-top:1px solid rgba(255,255,255,.15);padding-left:0; }.service p { min-height:0; }
+      .marketing-grid { grid-template-columns:1fr; }
       .process-grid,.triage-grid { grid-template-columns:1fr;gap:35px; }.checks { grid-template-columns:1fr; }.footer-grid { display:block; }.footer-grid div:last-child { margin-top:12px; }
     }
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto }.monitor-grid path { animation:none }.btn { transition:none } }
@@ -225,6 +234,7 @@
     <a class="brand" href="#top"><span class="mark"></span>Web Hospital</a>
     <nav class="nav-links">
       <a href="#services">What we fix</a>
+      <a href="#approach">Our approach</a>
       <a href="#process">How it works</a>
       <a class="btn" href="#checkup">Free check-up</a>
     </nav>
@@ -309,6 +319,44 @@
             <h3>Ongoing care</h3>
             <p>Regular maintenance that keeps problems small and teams informed.</p>
             <ul><li>Website and plugin updates</li><li>Backup checks</li><li>Monthly health review</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="marketing" id="approach">
+      <div class="wrap">
+        <div class="eyebrow">The service promise</div>
+        <h2>Seven ways we make care clearer.</h2>
+        <p class="marketing-intro">Our 7Ps put the customer experience first: what you get, how you reach us, what it costs, and what to expect at every step.</p>
+        <div class="marketing-grid">
+          <article class="marketing-card">
+            <div class="p-label"><span>01</span><h3>Product</h3></div>
+            <p>Business check-ups, website repairs and ongoing maintenance—focused on reducing disruption and helping you protect the online parts of your business.</p>
+          </article>
+          <article class="marketing-card">
+            <div class="p-label"><span>02</span><h3>Price</h3></div>
+            <p>No surprise work: we confirm the scope and price with you before starting. The cost depends on the issue and work agreed.</p>
+          </article>
+          <article class="marketing-card">
+            <div class="p-label"><span>03</span><h3>Place</h3></div>
+            <p>Start online from anywhere in South Africa. Describe the issue through our check-up or WhatsApp; no office visit is needed to begin.</p>
+          </article>
+          <article class="marketing-card">
+            <div class="p-label"><span>04</span><h3>Promotion</h3></div>
+            <p>Try the free two-minute check-up, then explore practical advice and service updates. We’ll only link official social channels once their profiles are confirmed.</p>
+          </article>
+          <article class="marketing-card">
+            <div class="p-label"><span>05</span><h3>People</h3></div>
+            <p>Get clear, respectful help from a person—not jargon or pressure. We only access systems you own or have explicitly authorized us to review.</p>
+          </article>
+          <article class="marketing-card">
+            <div class="p-label"><span>06</span><h3>Process</h3></div>
+            <p>Check the issue, agree on priorities and scope, complete the approved work, then follow up with a plain-language explanation.</p>
+          </article>
+          <article class="marketing-card">
+            <div class="p-label"><span>07</span><h3>Physical evidence</h3></div>
+            <p>Know what was reviewed and changed. Agreed work is paired with clear findings or a written summary, so the next steps are easy to see.</p>
           </article>
         </div>
       </div>
